@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Search, MapPin, Plus, Home, Building2, Trees, Hammer, Menu, X, Phone, ArrowRight, ShieldCheck, Heart, SlidersHorizontal } from 'lucide-react';
 import './style.css';
@@ -21,13 +21,16 @@ const categories = [
 ];
 
 function App() {
-  const [listings, setListings] = useState(initialListings);
+  const [listings, setListings] = useState(() => { try { const saved = localStorage.getItem('boma-poa-listings'); return saved ? JSON.parse(saved) : initialListings; } catch { return initialListings; } });
+  const [savedIds, setSavedIds] = useState(() => { try { return JSON.parse(localStorage.getItem('boma-poa-saved') || '[]'); } catch { return []; } });
+  useEffect(() => { try { localStorage.setItem('boma-poa-listings', JSON.stringify(listings)); } catch { setNotice('Your phone storage is full. Please use smaller listing photos.'); } }, [listings]);
+  useEffect(() => { localStorage.setItem('boma-poa-saved', JSON.stringify(savedIds)); }, [savedIds]);
   const [category, setCategory] = useState('All listings');
   const [query, setQuery] = useState('');
   const [showForm, setShowForm] = useState(false);
   const [mobileMenu, setMobileMenu] = useState(false);
   const [notice, setNotice] = useState('');
-  const [form, setForm] = useState({ title: '', category: 'Land', location: '', price: '', phone: '', detail: '' });
+  const [form, setForm] = useState({ title: '', category: 'Land', location: '', price: '', phone: '', detail: '', image: '' });
 
   const visible = useMemo(() => listings.filter(item => {
     const matchesCategory = category === 'All listings' || item.category === category;
@@ -41,8 +44,8 @@ function App() {
     setListings([next, ...listings]);
     setCategory('All listings');
     setShowForm(false);
-    setForm({ title: '', category: 'Land', location: '', price: '', phone: '', detail: '' });
-    setNotice('Your listing has been added to this preview. Connect a database before publishing real listings.');
+    setForm({ title: '', category: 'Land', location: '', price: '', phone: '', detail: '', image: '' });
+    setNotice('Listing saved on this phone. It is not yet visible to other users.');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -79,7 +82,7 @@ function App() {
         <div className="section-heading"><div><span className="eyebrow dark">FIND YOUR NEXT OPPORTUNITY</span><h2>Explore listings</h2><p>Browse property and building essentials in one place.</p></div><button className="filter-btn" onClick={() => {setCategory('All listings'); setQuery('');}}><SlidersHorizontal size={16}/> Clear filters</button></div>
         <div className="categories">{categories.map(({name, icon: Icon}) => <button key={name} className={category === name ? 'category active' : 'category'} onClick={() => setCategory(name)}><Icon size={17}/>{name}</button>)}</div>
         <div className="results-line"><span>{visible.length} listings</span><span>Kenya <MapPin size={14}/></span></div>
-        {visible.length ? <div className="listing-grid">{visible.map(item => <article className="listing-card" key={item.id}><div className="listing-image"><span className="listing-emoji">{item.emoji}</span><span className="tag">{item.tag}</span><button className="heart" aria-label="Save listing" onClick={() => setNotice('Saved listings will be available when accounts are added.')}><Heart size={18}/></button></div><div className="listing-info"><span className="listing-category">{item.category}</span><h3>{item.title}</h3><p className="location"><MapPin size={14}/>{item.location}</p><p className="detail">{item.detail}</p><div className="listing-bottom"><b>{item.price}</b><button aria-label="Contact seller" onClick={() => setNotice(item.phone ? 'Seller contact: ' + item.phone : 'Seller contact details will appear when listings are connected to the database.')}><Phone size={15}/> Contact</button></div></div></article>)}</div> : <div className="empty"><Search size={28}/><h3>No listings found</h3><p>Try another search or category.</p></div>}
+        {visible.length ? <div className="listing-grid">{visible.map(item => <article className="listing-card" key={item.id}><div className="listing-image">{item.image ? <img className="listing-photo" src={item.image} alt={item.title}/> : <span className="listing-emoji">{item.emoji}</span>}<span className="tag">{item.tag}</span><button className={savedIds.includes(item.id) ? 'heart is-saved' : 'heart'} aria-label="Save listing" onClick={() => setSavedIds(ids => ids.includes(item.id) ? ids.filter(id => id !== item.id) : [...ids, item.id])}><Heart size={18} fill={savedIds.includes(item.id) ? 'currentColor' : 'none'}/></button></div><div className="listing-info"><span className="listing-category">{item.category}</span><h3>{item.title}</h3><p className="location"><MapPin size={14}/>{item.location}</p><p className="detail">{item.detail}</p><div className="listing-bottom"><b>{item.price}</b><button aria-label="Contact seller" onClick={() => setNotice(item.phone ? 'Seller contact: ' + item.phone : 'Seller contact details will appear when listings are connected to the database.')}><Phone size={15}/> Contact</button></div></div></article>)}</div> : <div className="empty"><Search size={28}/><h3>No listings found</h3><p>Try another search or category.</p></div>}
       </section>
 
       <section className="sell-banner"><div><span className="eyebrow">HAVE SOMETHING TO SELL?</span><h2>Put your property<br/>in the spotlight.</h2><p>Reach people looking for land, homes and building materials.</p></div><button onClick={() => setShowForm(true)}>Post your listing <ArrowRight size={18}/></button></section>
@@ -90,7 +93,7 @@ function App() {
     <footer><a className="brand footer-brand" href="#"><span className="brand-mark">B</span><span>Boma<span className="brand-light">Poa</span><small>KENYA PROPERTY MARKETPLACE</small></span></a><span>© {new Date().getFullYear()} Boma Poa. Built for Kenya.</span><span>Browse smart. Build better.</span></footer>
 
     {notice && <div className="toast" role="status">{notice}<button onClick={() => setNotice('')}>×</button></div>}
-    {showForm && <div className="modal-backdrop" onClick={() => setShowForm(false)}><section className="modal" onClick={e => e.stopPropagation()}><button className="modal-close" onClick={() => setShowForm(false)} aria-label="Close"><X/></button><span className="eyebrow dark">REACH YOUR NEXT CUSTOMER</span><h2>Post a listing</h2><p className="modal-intro">Add the details below to preview your listing on Boma Poa.</p><form onSubmit={submitListing}><label>Listing title<input required value={form.title} onChange={e => setForm({...form,title:e.target.value})} placeholder="e.g. 3-bedroom house in Kitengela"/></label><label>Category<select value={form.category} onChange={e => setForm({...form,category:e.target.value})}><option>Land</option><option>Houses</option><option>Apartments</option><option>Building materials</option></select></label><label>Location<input required value={form.location} onChange={e => setForm({...form,location:e.target.value})} placeholder="Town, county"/></label><label>Price<input required value={form.price} onChange={e => setForm({...form,price:e.target.value})} placeholder="e.g. KSh 3,000,000"/></label><label>Phone number<input required value={form.phone} onChange={e => setForm({...form,phone:e.target.value})} placeholder="07XX XXX XXX"/></label><label>More details<textarea value={form.detail} onChange={e => setForm({...form,detail:e.target.value})} placeholder="Describe your property or materials"/></label><button className="submit-btn" type="submit">Add listing <ArrowRight size={17}/></button></form></section></div>}
+    {showForm && <div className="modal-backdrop" onClick={() => setShowForm(false)}><section className="modal" onClick={e => e.stopPropagation()}><button className="modal-close" onClick={() => setShowForm(false)} aria-label="Close"><X/></button><span className="eyebrow dark">REACH YOUR NEXT CUSTOMER</span><h2>Post a listing</h2><p className="modal-intro">Add the details below to preview your listing on Boma Poa.</p><form onSubmit={submitListing}><label>Listing title<input required value={form.title} onChange={e => setForm({...form,title:e.target.value})} placeholder="e.g. 3-bedroom house in Kitengela"/></label><label>Category<select value={form.category} onChange={e => setForm({...form,category:e.target.value})}><option>Land</option><option>Houses</option><option>Apartments</option><option>Building materials</option></select></label><label>Location<input required value={form.location} onChange={e => setForm({...form,location:e.target.value})} placeholder="Town, county"/></label><label>Price<input required value={form.price} onChange={e => setForm({...form,price:e.target.value})} placeholder="e.g. KSh 3,000,000"/></label><label>Phone number<input required value={form.phone} onChange={e => setForm({...form,phone:e.target.value})} placeholder="07XX XXX XXX"/></label><label>More details<textarea value={form.detail} onChange={e => setForm({...form,detail:e.target.value})} placeholder="Describe your property or materials"/></label><label>Listing photo<input type="file" accept="image/*" onChange={e => { const file=e.target.files?.[0]; if(!file) return; if(file.size>1200000){setNotice('Choose a photo smaller than 1.2 MB.'); e.target.value=''; return;} const reader=new FileReader(); reader.onload=()=>setForm(prev=>({...prev,image:reader.result})); reader.readAsDataURL(file); }}/></label><button className="submit-btn" type="submit">Add listing <ArrowRight size={17}/></button></form></section></div>}
   </div>;
 }
 
