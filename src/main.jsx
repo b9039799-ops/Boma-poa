@@ -1,0 +1,97 @@
+import React, { useMemo, useState } from 'react';
+import { createRoot } from 'react-dom/client';
+import { Search, MapPin, Plus, Home, Building2, Trees, Hammer, Menu, X, Phone, ArrowRight, ShieldCheck, Heart, SlidersHorizontal } from 'lucide-react';
+import './style.css';
+
+const initialListings = [
+  { id: 1, title: 'Modern 3-bedroom family home', category: 'Houses', location: 'Syokimau, Machakos', price: 'KSh 12,500,000', detail: '3 beds · 2 baths · Parking', tag: 'For sale', emoji: '🏡' },
+  { id: 2, title: '50 × 100 residential plot', category: 'Land', location: 'Ruiru, Kiambu', price: 'KSh 2,800,000', detail: 'Ready title deed · Near main road', tag: 'Verified details', emoji: '🌳' },
+  { id: 3, title: 'Bright 2-bedroom apartment', category: 'Apartments', location: 'Kilimani, Nairobi', price: 'KSh 75,000 / month', detail: '2 beds · Ensuite · Balcony', tag: 'To rent', emoji: '🏢' },
+  { id: 4, title: 'Cement — 50kg bags', category: 'Building materials', location: 'Industrial Area, Nairobi', price: 'KSh 780 / bag', detail: 'Bulk orders welcome', tag: 'Building materials', emoji: '🧱' },
+  { id: 5, title: '4-bedroom maisonette', category: 'Houses', location: 'Nakuru, Nakuru', price: 'KSh 9,900,000', detail: '4 beds · 3 baths · Gated estate', tag: 'For sale', emoji: '🏠' },
+  { id: 6, title: 'Quarter-acre commercial plot', category: 'Land', location: 'Mtwapa, Kilifi', price: 'KSh 6,500,000', detail: 'Good access · Enquire for details', tag: 'For sale', emoji: '🌿' }
+];
+
+const categories = [
+  { name: 'All listings', icon: Home },
+  { name: 'Land', icon: Trees },
+  { name: 'Houses', icon: Home },
+  { name: 'Apartments', icon: Building2 },
+  { name: 'Building materials', icon: Hammer }
+];
+
+function App() {
+  const [listings, setListings] = useState(initialListings);
+  const [category, setCategory] = useState('All listings');
+  const [query, setQuery] = useState('');
+  const [showForm, setShowForm] = useState(false);
+  const [mobileMenu, setMobileMenu] = useState(false);
+  const [notice, setNotice] = useState('');
+  const [form, setForm] = useState({ title: '', category: 'Land', location: '', price: '', phone: '', detail: '' });
+
+  const visible = useMemo(() => listings.filter(item => {
+    const matchesCategory = category === 'All listings' || item.category === category;
+    const text = (item.title + ' ' + item.location + ' ' + item.category).toLowerCase();
+    return matchesCategory && text.includes(query.toLowerCase());
+  }), [listings, category, query]);
+
+  function submitListing(e) {
+    e.preventDefault();
+    const next = { ...form, id: Date.now(), tag: 'New listing', emoji: form.category === 'Land' ? '🌳' : form.category === 'Building materials' ? '🧱' : '🏡', detail: form.detail || 'Contact seller for more information' };
+    setListings([next, ...listings]);
+    setCategory('All listings');
+    setShowForm(false);
+    setForm({ title: '', category: 'Land', location: '', price: '', phone: '', detail: '' });
+    setNotice('Your listing has been added to this preview. Connect a database before publishing real listings.');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  return <div className="app">
+    <header className="topbar">
+      <a className="brand" href="#"><span className="brand-mark">B</span><span>Boma<span className="brand-light">Poa</span><small>KENYA PROPERTY MARKETPLACE</small></span></a>
+      <nav className={mobileMenu ? 'nav open' : 'nav'}>
+        <a href="#listings" onClick={() => setMobileMenu(false)}>Explore</a>
+        <a href="#how" onClick={() => setMobileMenu(false)}>How it works</a>
+        <button className="post-btn" onClick={() => { setShowForm(true); setMobileMenu(false); }}><Plus size={17}/> Post a listing</button>
+      </nav>
+      <button className="menu-btn" aria-label="Toggle menu" onClick={() => setMobileMenu(!mobileMenu)}>{mobileMenu ? <X/> : <Menu/>}</button>
+    </header>
+
+    <main>
+      <section className="hero">
+        <div className="hero-copy">
+          <span className="eyebrow"><span className="pulse"></span> YOUR HOME. YOUR LAND. YOUR KENYA.</span>
+          <h1>Find a place to<br/><em>call your own.</em></h1>
+          <p>Discover land, beautiful homes, apartments and quality building materials — all in one place.</p>
+          <div className="hero-search">
+            <Search size={20}/>
+            <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search by property, material or location..." aria-label="Search listings"/>
+            <a href="#listings" className="search-action">Search <ArrowRight size={17}/></a>
+          </div>
+          <div className="hero-trust"><ShieldCheck size={17}/> Explore listings from across Kenya</div>
+        </div>
+        <div className="hero-art"><div className="sun"></div><div className="hill hill-back"></div><div className="hill hill-front"></div><div className="house-art"><div className="roof"></div><div className="house-body"><div className="window"></div><div className="door"></div></div></div><div className="art-label"><span>🇰🇪</span><div><b>Made for Kenya</b><small>Property starts here</small></div></div></div>
+      </section>
+
+      <section className="stats"><div><b>One marketplace</b><span>Everything for your next move</span></div><div><b>Across Kenya</b><span>Explore different counties</span></div><div><b>Simple & direct</b><span>Connect with sellers</span></div></section>
+
+      <section className="listings-section" id="listings">
+        <div className="section-heading"><div><span className="eyebrow dark">FIND YOUR NEXT OPPORTUNITY</span><h2>Explore listings</h2><p>Browse property and building essentials in one place.</p></div><button className="filter-btn" onClick={() => {setCategory('All listings'); setQuery('');}}><SlidersHorizontal size={16}/> Clear filters</button></div>
+        <div className="categories">{categories.map(({name, icon: Icon}) => <button key={name} className={category === name ? 'category active' : 'category'} onClick={() => setCategory(name)}><Icon size={17}/>{name}</button>)}</div>
+        <div className="results-line"><span>{visible.length} listings</span><span>Kenya <MapPin size={14}/></span></div>
+        {visible.length ? <div className="listing-grid">{visible.map(item => <article className="listing-card" key={item.id}><div className="listing-image"><span className="listing-emoji">{item.emoji}</span><span className="tag">{item.tag}</span><button className="heart" aria-label="Save listing" onClick={() => setNotice('Saved listings will be available when accounts are added.')}><Heart size={18}/></button></div><div className="listing-info"><span className="listing-category">{item.category}</span><h3>{item.title}</h3><p className="location"><MapPin size={14}/>{item.location}</p><p className="detail">{item.detail}</p><div className="listing-bottom"><b>{item.price}</b><button aria-label="Contact seller" onClick={() => setNotice(item.phone ? 'Seller contact: ' + item.phone : 'Seller contact details will appear when listings are connected to the database.')}><Phone size={15}/> Contact</button></div></div></article>)}</div> : <div className="empty"><Search size={28}/><h3>No listings found</h3><p>Try another search or category.</p></div>}
+      </section>
+
+      <section className="sell-banner"><div><span className="eyebrow">HAVE SOMETHING TO SELL?</span><h2>Put your property<br/>in the spotlight.</h2><p>Reach people looking for land, homes and building materials.</p></div><button onClick={() => setShowForm(true)}>Post your listing <ArrowRight size={18}/></button></section>
+
+      <section className="how" id="how"><span className="eyebrow dark">A BETTER WAY TO FIND</span><h2>Simple from start to finish</h2><div className="how-grid"><div><span>01</span><h3>Discover</h3><p>Search listings by category and location.</p></div><div><span>02</span><h3>Compare</h3><p>Review details and find what suits your needs.</p></div><div><span>03</span><h3>Connect</h3><p>Contact the seller directly to take the next step.</p></div></div></section>
+    </main>
+
+    <footer><a className="brand footer-brand" href="#"><span className="brand-mark">B</span><span>Boma<span className="brand-light">Poa</span><small>KENYA PROPERTY MARKETPLACE</small></span></a><span>© {new Date().getFullYear()} Boma Poa. Built for Kenya.</span><span>Browse smart. Build better.</span></footer>
+
+    {notice && <div className="toast" role="status">{notice}<button onClick={() => setNotice('')}>×</button></div>}
+    {showForm && <div className="modal-backdrop" onClick={() => setShowForm(false)}><section className="modal" onClick={e => e.stopPropagation()}><button className="modal-close" onClick={() => setShowForm(false)} aria-label="Close"><X/></button><span className="eyebrow dark">REACH YOUR NEXT CUSTOMER</span><h2>Post a listing</h2><p className="modal-intro">Add the details below to preview your listing on Boma Poa.</p><form onSubmit={submitListing}><label>Listing title<input required value={form.title} onChange={e => setForm({...form,title:e.target.value})} placeholder="e.g. 3-bedroom house in Kitengela"/></label><label>Category<select value={form.category} onChange={e => setForm({...form,category:e.target.value})}><option>Land</option><option>Houses</option><option>Apartments</option><option>Building materials</option></select></label><label>Location<input required value={form.location} onChange={e => setForm({...form,location:e.target.value})} placeholder="Town, county"/></label><label>Price<input required value={form.price} onChange={e => setForm({...form,price:e.target.value})} placeholder="e.g. KSh 3,000,000"/></label><label>Phone number<input required value={form.phone} onChange={e => setForm({...form,phone:e.target.value})} placeholder="07XX XXX XXX"/></label><label>More details<textarea value={form.detail} onChange={e => setForm({...form,detail:e.target.value})} placeholder="Describe your property or materials"/></label><button className="submit-btn" type="submit">Add listing <ArrowRight size={17}/></button></form></section></div>}
+  </div>;
+}
+
+createRoot(document.getElementById('root')).render(<App/>);
