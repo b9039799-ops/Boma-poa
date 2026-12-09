@@ -12,6 +12,8 @@ const initialListings = [
   { id: 6, title: 'Quarter-acre commercial plot', category: 'Land', location: 'Mtwapa, Kilifi', price: 'KSh 6,500,000', detail: 'Good access · Enquire for details', tag: 'For sale', emoji: '🌿' }
 ];
 
+const API_BASE = 'https://boma-poa-api.onrender.com';
+
 const categories = [
   { name: 'All listings', icon: Home },
   { name: 'Land', icon: Trees },
@@ -27,7 +29,7 @@ function App() {
   useEffect(() => { localStorage.setItem('boma-poa-saved', JSON.stringify(savedIds)); }, [savedIds]);
   useEffect(() => {
     let active = true;
-    fetch('/api/listings')
+    fetch(API_BASE + '/api/listings')
       .then(response => { if (!response.ok) throw new Error('Marketplace unavailable'); return response.json(); })
       .then(items => { if (active) setListings(items); })
       .catch(() => { if (active) setNotice('Shared marketplace is connecting. Please try again shortly.'); });
@@ -69,7 +71,7 @@ function App() {
     }
     const next = { ...form, tag: 'New listing', emoji: form.category === 'Land' ? '🌳' : form.category === 'Building materials' ? '🧱' : '🏡', detail: form.detail || 'Contact seller for more information' };
     try {
-      const response = await fetch('/api/listings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(next) });
+      const response = await fetch(API_BASE + '/api/listings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(next) });
       const saved = await response.json();
       if (!response.ok) throw new Error(saved.error || 'Could not publish listing.');
       setListings(items => [saved, ...items]);
