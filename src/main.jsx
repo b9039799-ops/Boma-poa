@@ -12,7 +12,7 @@ const initialListings = [
   { id: 6, title: 'Quarter-acre commercial plot', category: 'Land', location: 'Mtwapa, Kilifi', price: 'KSh 6,500,000', detail: 'Good access · Enquire for details', tag: 'For sale', emoji: '🌿' }
 ];
 
-// Free static deployment: listings are saved on this device until a shared database is configured.
+const API_BASE = 'https://boma-poa-api-live-5gil.onrender.com';
 
 const categories = [
   { name: 'All listings', icon: Home },
@@ -25,6 +25,7 @@ const categories = [
 function App() {
   const [listings, setListings] = useState(() => { try { const saved = localStorage.getItem('boma-poa-listings'); return saved ? JSON.parse(saved) : initialListings; } catch { return initialListings; } });
   const [savedIds, setSavedIds] = useState(() => { try { return JSON.parse(localStorage.getItem('boma-poa-saved') || '[]'); } catch { return []; } });
+  useEffect(() => { fetch(API_BASE + '/api/listings').then(r => { if (!r.ok) throw new Error('Marketplace unavailable'); return r.json(); }).then(items => setListings(items)).catch(() => setNotice('Shared listings are temporarily unavailable. Please try again shortly.')); }, []);
   useEffect(() => { try { localStorage.setItem('boma-poa-listings', JSON.stringify(listings)); } catch { setNotice('Your phone storage is full. Please use smaller listing photos.'); } }, [listings]);
   useEffect(() => { localStorage.setItem('boma-poa-saved', JSON.stringify(savedIds)); }, [savedIds]);
   const [category, setCategory] = useState('All listings');
@@ -62,13 +63,17 @@ function App() {
       return;
     }
     const next = { ...form, tag: 'New listing', emoji: form.category === 'Land' ? '🌳' : form.category === 'Building materials' ? '🧱' : '🏡', detail: form.detail || 'Contact seller for more information' };
-    const saved = { ...next, id: Date.now() };
-    setListings(items => [saved, ...items]);
-    setCategory('All listings');
-    setShowForm(false);
-    setForm({ title: '', category: 'Land', location: '', price: '', phone: '', detail: '', image: '' });
-    setNotice('Your listing has been saved on this device. Shared public listings will be enabled when a database is connected.');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    try {
+      const response = await fetch(API_BASE + '/api/listings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(next) });
+      const saved = await response.json();
+      if (!response.ok) throw new Error(saved.error || 'Could not publish listing.');
+      setListings(items => [saved, ...items]);
+      setCategory('All listings');
+      setShowForm(false);
+      setForm({ title: '', category: 'Land', location: '', price: '', phone: '', detail: '', image: '' });
+      setNotice('Your listing is now published for everyone on Boma Poa.');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (error) { setNotice(error.message || 'Could not publish listing. Please try again.'); }
   }
 
   return <div className="app">
