@@ -5,7 +5,7 @@ import './style.css';
 
 const initialListings = [
   { id: 1, title: 'Modern 3-bedroom family home', category: 'Houses', location: 'Syokimau, Machakos', price: 'KSh 12,500,000', detail: '3 beds · 2 baths · Parking', tag: 'For sale', emoji: '🏡' },
-  { id: 2, title: '50 × 100 residential plot', category: 'Land', location: 'Ruiru, Kiambu', price: 'KSh 2,800,000', detail: 'Ready title deed · Near main road', tag: 'Verified details', emoji: '🌳' },
+  { id: 2, title: '50 × 100 residential plot', category: 'Land', location: 'Ruiru, Kiambu', price: 'KSh 2,800,000', detail: 'Ready title deed · Near main road', tag: 'Sample listing', emoji: '🌳' },
   { id: 3, title: 'Bright 2-bedroom apartment', category: 'Apartments', location: 'Kilimani, Nairobi', price: 'KSh 75,000 / month', detail: '2 beds · Ensuite · Balcony', tag: 'To rent', emoji: '🏢' },
   { id: 4, title: 'Cement — 50kg bags', category: 'Building materials', location: 'Industrial Area, Nairobi', price: 'KSh 780 / bag', detail: 'Bulk orders welcome', tag: 'Building materials', emoji: '🧱' },
   { id: 5, title: '4-bedroom maisonette', category: 'Houses', location: 'Nakuru, Nakuru', price: 'KSh 9,900,000', detail: '4 beds · 3 baths · Gated estate', tag: 'For sale', emoji: '🏠' },
@@ -38,6 +38,17 @@ function App() {
     return matchesCategory && text.includes(query.toLowerCase());
   }), [listings, category, query]);
 
+  function contactSeller(item) {
+    const digits = String(item.phone || '').replace(/\D/g, '');
+    const whatsappNumber = digits.startsWith('254') ? digits : digits.startsWith('0') ? '254' + digits.slice(1) : digits.length === 9 ? '254' + digits : '';
+    if (!whatsappNumber || whatsappNumber.length !== 12) {
+      setNotice('This sample listing has no seller number yet. Try a newly posted listing with a phone number.');
+      return;
+    }
+    const message = encodeURIComponent('Hello, I found your listing on Boma Poa: ' + item.title + ' in ' + item.location + '. Is it still available?');
+    window.open('https://wa.me/' + whatsappNumber + '?text=' + message, '_blank', 'noopener,noreferrer');
+  }
+
   function submitListing(e) {
     e.preventDefault();
     const next = { ...form, id: Date.now(), tag: 'New listing', emoji: form.category === 'Land' ? '🌳' : form.category === 'Building materials' ? '🧱' : '🏡', detail: form.detail || 'Contact seller for more information' };
@@ -45,7 +56,7 @@ function App() {
     setCategory('All listings');
     setShowForm(false);
     setForm({ title: '', category: 'Land', location: '', price: '', phone: '', detail: '', image: '' });
-    setNotice('Listing saved on this phone. It is not yet visible to other users.');
+    setNotice('Listing saved on this device only. It is not yet visible to other users.');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -81,8 +92,8 @@ function App() {
       <section className="listings-section" id="listings">
         <div className="section-heading"><div><span className="eyebrow dark">FIND YOUR NEXT OPPORTUNITY</span><h2>Explore listings</h2><p>Browse property and building essentials in one place.</p></div><button className="filter-btn" onClick={() => {setCategory('All listings'); setQuery('');}}><SlidersHorizontal size={16}/> Clear filters</button></div>
         <div className="categories">{categories.map(({name, icon: Icon}) => <button key={name} className={category === name ? 'category active' : 'category'} onClick={() => setCategory(name)}><Icon size={17}/>{name}</button>)}</div>
-        <div className="results-line"><span>{visible.length} listings</span><span>Kenya <MapPin size={14}/></span></div>
-        {visible.length ? <div className="listing-grid">{visible.map(item => <article className="listing-card" key={item.id}><div className="listing-image">{item.image ? <img className="listing-photo" src={item.image} alt={item.title}/> : <span className="listing-emoji">{item.emoji}</span>}<span className="tag">{item.tag}</span><button className={savedIds.includes(item.id) ? 'heart is-saved' : 'heart'} aria-label="Save listing" onClick={() => setSavedIds(ids => ids.includes(item.id) ? ids.filter(id => id !== item.id) : [...ids, item.id])}><Heart size={18} fill={savedIds.includes(item.id) ? 'currentColor' : 'none'}/></button></div><div className="listing-info"><span className="listing-category">{item.category}</span><h3>{item.title}</h3><p className="location"><MapPin size={14}/>{item.location}</p><p className="detail">{item.detail}</p><div className="listing-bottom"><b>{item.price}</b><button aria-label="Contact seller" onClick={() => setNotice(item.phone ? 'Seller contact: ' + item.phone : 'Seller contact details will appear when listings are connected to the database.')}><Phone size={15}/> Contact</button></div></div></article>)}</div> : <div className="empty"><Search size={28}/><h3>No listings found</h3><p>Try another search or category.</p></div>}
+        <div className="results-line"><span>{visible.length} listings</span><span>Kenya <MapPin size={14}/></span></div><p className="marketplace-note">Some listings shown are examples for demonstration. Always inspect a property and independently verify ownership, documents, seller identity and payment details before sending money.</p>
+        {visible.length ? <div className="listing-grid">{visible.map(item => <article className="listing-card" key={item.id}><div className="listing-image">{item.image ? <img className="listing-photo" src={item.image} alt={item.title}/> : <span className="listing-emoji">{item.emoji}</span>}<span className="tag">{item.tag}</span><button className={savedIds.includes(item.id) ? 'heart is-saved' : 'heart'} aria-label="Save listing" onClick={() => setSavedIds(ids => ids.includes(item.id) ? ids.filter(id => id !== item.id) : [...ids, item.id])}><Heart size={18} fill={savedIds.includes(item.id) ? 'currentColor' : 'none'}/></button></div><div className="listing-info"><span className="listing-category">{item.category}</span><h3>{item.title}</h3><p className="location"><MapPin size={14}/>{item.location}</p><p className="detail">{item.detail}</p><div className="listing-bottom"><b>{item.price}</b><button aria-label="Contact seller" onClick={() => contactSeller(item)}><Phone size={15}/> WhatsApp</button></div></div></article>)}</div> : <div className="empty"><Search size={28}/><h3>No listings found</h3><p>Try another search or category.</p></div>}
       </section>
 
       <section className="sell-banner"><div><span className="eyebrow">HAVE SOMETHING TO SELL?</span><h2>Put your property<br/>in the spotlight.</h2><p>Reach people looking for land, homes and building materials.</p></div><button onClick={() => setShowForm(true)}>Post your listing <ArrowRight size={18}/></button></section>
@@ -93,7 +104,7 @@ function App() {
     <footer><a className="brand footer-brand" href="#"><span className="brand-mark">B</span><span>Boma<span className="brand-light">Poa</span><small>KENYA PROPERTY MARKETPLACE</small></span></a><span>© {new Date().getFullYear()} Boma Poa. Built for Kenya.</span><span>Browse smart. Build better.</span></footer>
 
     {notice && <div className="toast" role="status">{notice}<button onClick={() => setNotice('')}>×</button></div>}
-    {showForm && <div className="modal-backdrop" onClick={() => setShowForm(false)}><section className="modal" onClick={e => e.stopPropagation()}><button className="modal-close" onClick={() => setShowForm(false)} aria-label="Close"><X/></button><span className="eyebrow dark">REACH YOUR NEXT CUSTOMER</span><h2>Post a listing</h2><p className="modal-intro">Add the details below to preview your listing on Boma Poa.</p><form onSubmit={submitListing}><label>Listing title<input required value={form.title} onChange={e => setForm({...form,title:e.target.value})} placeholder="e.g. 3-bedroom house in Kitengela"/></label><label>Category<select value={form.category} onChange={e => setForm({...form,category:e.target.value})}><option>Land</option><option>Houses</option><option>Apartments</option><option>Building materials</option></select></label><label>Location<input required value={form.location} onChange={e => setForm({...form,location:e.target.value})} placeholder="Town, county"/></label><label>Price<input required value={form.price} onChange={e => setForm({...form,price:e.target.value})} placeholder="e.g. KSh 3,000,000"/></label><label>Phone number<input required value={form.phone} onChange={e => setForm({...form,phone:e.target.value})} placeholder="07XX XXX XXX"/></label><label>More details<textarea value={form.detail} onChange={e => setForm({...form,detail:e.target.value})} placeholder="Describe your property or materials"/></label><label>Listing photo<input type="file" accept="image/*" onChange={e => { const file=e.target.files?.[0]; if(!file) return; if(file.size>1200000){setNotice('Choose a photo smaller than 1.2 MB.'); e.target.value=''; return;} const reader=new FileReader(); reader.onload=()=>setForm(prev=>({...prev,image:reader.result})); reader.readAsDataURL(file); }}/></label><button className="submit-btn" type="submit">Add listing <ArrowRight size={17}/></button></form></section></div>}
+    {showForm && <div className="modal-backdrop" onClick={() => setShowForm(false)}><section className="modal" onClick={e => e.stopPropagation()}><button className="modal-close" onClick={() => setShowForm(false)} aria-label="Close"><X/></button><span className="eyebrow dark">REACH YOUR NEXT CUSTOMER</span><h2>Post a listing</h2><p className="modal-intro">Add the details below. Your listing is currently saved only on this device until shared accounts and the marketplace database are connected.</p><form onSubmit={submitListing}><label>Listing title<input required value={form.title} onChange={e => setForm({...form,title:e.target.value})} placeholder="e.g. 3-bedroom house in Kitengela"/></label><label>Category<select value={form.category} onChange={e => setForm({...form,category:e.target.value})}><option>Land</option><option>Houses</option><option>Apartments</option><option>Building materials</option></select></label><label>Location<input required value={form.location} onChange={e => setForm({...form,location:e.target.value})} placeholder="Town, county"/></label><label>Price<input required value={form.price} onChange={e => setForm({...form,price:e.target.value})} placeholder="e.g. KSh 3,000,000"/></label><label>Phone number<input required value={form.phone} onChange={e => setForm({...form,phone:e.target.value})} placeholder="07XX XXX XXX"/></label><label>More details<textarea value={form.detail} onChange={e => setForm({...form,detail:e.target.value})} placeholder="Describe your property or materials"/></label><label>Listing photo<input type="file" accept="image/*" onChange={e => { const file=e.target.files?.[0]; if(!file) return; if(file.size>1200000){setNotice('Choose a photo smaller than 1.2 MB.'); e.target.value=''; return;} const reader=new FileReader(); reader.onload=()=>setForm(prev=>({...prev,image:reader.result})); reader.readAsDataURL(file); }}/></label><button className="submit-btn" type="submit">Add listing <ArrowRight size={17}/></button></form></section></div>}
   </div>;
 }
 
