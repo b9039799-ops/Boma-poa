@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: boma-poa-app
+    name: boma-poa-api
     runtime: node
     plan: free
     region: singapore
