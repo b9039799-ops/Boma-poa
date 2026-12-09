@@ -12,7 +12,7 @@ const initialListings = [
   { id: 6, title: 'Quarter-acre commercial plot', category: 'Land', location: 'Mtwapa, Kilifi', price: 'KSh 6,500,000', detail: 'Good access · Enquire for details', tag: 'For sale', emoji: '🌿' }
 ];
 
-const API_BASE = 'https://boma-poa-api.onrender.com';
+// Free static deployment: listings are saved on this device until a shared database is configured.
 
 const categories = [
   { name: 'All listings', icon: Home },
@@ -27,14 +27,6 @@ function App() {
   const [savedIds, setSavedIds] = useState(() => { try { return JSON.parse(localStorage.getItem('boma-poa-saved') || '[]'); } catch { return []; } });
   useEffect(() => { try { localStorage.setItem('boma-poa-listings', JSON.stringify(listings)); } catch { setNotice('Your phone storage is full. Please use smaller listing photos.'); } }, [listings]);
   useEffect(() => { localStorage.setItem('boma-poa-saved', JSON.stringify(savedIds)); }, [savedIds]);
-  useEffect(() => {
-    let active = true;
-    fetch(API_BASE + '/api/listings')
-      .then(response => { if (!response.ok) throw new Error('Marketplace unavailable'); return response.json(); })
-      .then(items => { if (active) setListings(items); })
-      .catch(() => { if (active) setNotice('Shared marketplace is connecting. Please try again shortly.'); });
-    return () => { active = false; };
-  }, []);
   const [category, setCategory] = useState('All listings');
   const [query, setQuery] = useState('');
   const [showSavedOnly, setShowSavedOnly] = useState(false);
@@ -70,19 +62,12 @@ function App() {
       return;
     }
     const next = { ...form, tag: 'New listing', emoji: form.category === 'Land' ? '🌳' : form.category === 'Building materials' ? '🧱' : '🏡', detail: form.detail || 'Contact seller for more information' };
-    try {
-      const response = await fetch(API_BASE + '/api/listings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(next) });
-      const saved = await response.json();
-      if (!response.ok) throw new Error(saved.error || 'Could not publish listing.');
-      setListings(items => [saved, ...items]);
-    } catch (error) {
-      setNotice(error.message || 'Could not publish listing. Please try again.');
-      return;
-    }
+    const saved = { ...next, id: Date.now() };
+    setListings(items => [saved, ...items]);
     setCategory('All listings');
     setShowForm(false);
     setForm({ title: '', category: 'Land', location: '', price: '', phone: '', detail: '', image: '' });
-    setNotice('Your listing has been published to the shared Boma Poa marketplace.');
+    setNotice('Your listing has been saved on this device. Shared public listings will be enabled when a database is connected.');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
