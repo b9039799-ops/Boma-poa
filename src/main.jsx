@@ -25,6 +25,14 @@ function App() {
   const [savedIds, setSavedIds] = useState(() => { try { return JSON.parse(localStorage.getItem('boma-poa-saved') || '[]'); } catch { return []; } });
   useEffect(() => { try { localStorage.setItem('boma-poa-listings', JSON.stringify(listings)); } catch { setNotice('Your phone storage is full. Please use smaller listing photos.'); } }, [listings]);
   useEffect(() => { localStorage.setItem('boma-poa-saved', JSON.stringify(savedIds)); }, [savedIds]);
+  useEffect(() => {
+    let active = true;
+    fetch('/api/listings')
+      .then(response => { if (!response.ok) throw new Error('Marketplace unavailable'); return response.json(); })
+      .then(items => { if (active) setListings(items); })
+      .catch(() => { if (active) setNotice('Shared marketplace is connecting. Please try again shortly.'); });
+    return () => { active = false; };
+  }, []);
   const [category, setCategory] = useState('All listings');
   const [query, setQuery] = useState('');
   const [showSavedOnly, setShowSavedOnly] = useState(false);
@@ -51,7 +59,7 @@ function App() {
     window.open('https://wa.me/' + whatsappNumber + '?text=' + message, '_blank', 'noopener,noreferrer');
   }
 
-  function submitListing(e) {
+  async function submitListing(e) {
     e.preventDefault();
     const phoneDigits = String(form.phone).replace(/\D/g, '');
     const validKenyanPhone = /^(?:254[17]\d{8}|0[17]\d{8}|[17]\d{8})$/.test(phoneDigits);
@@ -59,12 +67,20 @@ function App() {
       setNotice('Enter a valid Kenyan mobile number, for example 0712 345 678.');
       return;
     }
-    const next = { ...form, id: Date.now(), tag: 'New listing', emoji: form.category === 'Land' ? '🌳' : form.category === 'Building materials' ? '🧱' : '🏡', detail: form.detail || 'Contact seller for more information' };
-    setListings([next, ...listings]);
+    const next = { ...form, tag: 'New listing', emoji: form.category === 'Land' ? '🌳' : form.category === 'Building materials' ? '🧱' : '🏡', detail: form.detail || 'Contact seller for more information' };
+    try {
+      const response = await fetch('/api/listings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(next) });
+      const saved = await response.json();
+      if (!response.ok) throw new Error(saved.error || 'Could not publish listing.');
+      setListings(items => [saved, ...items]);
+    } catch (error) {
+      setNotice(error.message || 'Could not publish listing. Please try again.');
+      return;
+    }
     setCategory('All listings');
     setShowForm(false);
     setForm({ title: '', category: 'Land', location: '', price: '', phone: '', detail: '', image: '' });
-    setNotice('Listing saved on this device only. It is not yet visible to other users.');
+    setNotice('Your listing has been published to the shared Boma Poa marketplace.');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -112,7 +128,7 @@ function App() {
     <footer><a className="brand footer-brand" href="#"><span className="brand-mark">B</span><span>Boma<span className="brand-light">Poa</span><small>KENYA PROPERTY MARKETPLACE</small></span></a><span>© {new Date().getFullYear()} Boma Poa. Built for Kenya.</span><span>Browse smart. Build better.</span></footer>
 
     {notice && <div className="toast" role="status">{notice}<button onClick={() => setNotice('')}>×</button></div>}
-    {showForm && <div className="modal-backdrop" onClick={() => setShowForm(false)}><section className="modal" onClick={e => e.stopPropagation()}><button className="modal-close" onClick={() => setShowForm(false)} aria-label="Close"><X/></button><span className="eyebrow dark">REACH YOUR NEXT CUSTOMER</span><h2>Post a listing</h2><p className="modal-intro">Add the details below. Your listing is currently saved only on this device until shared accounts and the marketplace database are connected. Buyers will contact you directly and arrange payment with you outside Boma Poa. Never share your M-Pesa PIN or send money before verifying the deal.</p><form onSubmit={submitListing}><label>Listing title<input required value={form.title} onChange={e => setForm({...form,title:e.target.value})} placeholder="e.g. 3-bedroom house in Kitengela"/></label><label>Category<select value={form.category} onChange={e => setForm({...form,category:e.target.value})}><option>Land</option><option>Houses</option><option>Apartments</option><option>Building materials</option></select></label><label>Location<input required value={form.location} onChange={e => setForm({...form,location:e.target.value})} placeholder="Town, county"/></label><label>Price<input required value={form.price} onChange={e => setForm({...form,price:e.target.value})} placeholder="e.g. KSh 3,000,000"/></label><label>Phone number<input required value={form.phone} onChange={e => setForm({...form,phone:e.target.value})} placeholder="07XX XXX XXX"/></label><label>More details<textarea value={form.detail} onChange={e => setForm({...form,detail:e.target.value})} placeholder="Describe your property or materials"/></label><label>Listing photo<input type="file" accept="image/*" onChange={e => { const file=e.target.files?.[0]; if(!file) return; if(file.size>1200000){setNotice('Choose a photo smaller than 1.2 MB.'); e.target.value=''; return;} const reader=new FileReader(); reader.onload=()=>setForm(prev=>({...prev,image:reader.result})); reader.readAsDataURL(file); }}/></label><button className="submit-btn" type="submit">Add listing <ArrowRight size={17}/></button></form></section></div>}
+    {showForm && <div className="modal-backdrop" onClick={() => setShowForm(false)}><section className="modal" onClick={e => e.stopPropagation()}><button className="modal-close" onClick={() => setShowForm(false)} aria-label="Close"><X/></button><span className="eyebrow dark">REACH YOUR NEXT CUSTOMER</span><h2>Post a listing</h2><p className="modal-intro">Add the details below. Your listing will be published for other visitors to see. Buyers will contact you directly and arrange payment with you outside Boma Poa. Never share your M-Pesa PIN or send money before verifying the deal.</p><form onSubmit={submitListing}><label>Listing title<input required value={form.title} onChange={e => setForm({...form,title:e.target.value})} placeholder="e.g. 3-bedroom house in Kitengela"/></label><label>Category<select value={form.category} onChange={e => setForm({...form,category:e.target.value})}><option>Land</option><option>Houses</option><option>Apartments</option><option>Building materials</option></select></label><label>Location<input required value={form.location} onChange={e => setForm({...form,location:e.target.value})} placeholder="Town, county"/></label><label>Price<input required value={form.price} onChange={e => setForm({...form,price:e.target.value})} placeholder="e.g. KSh 3,000,000"/></label><label>Phone number<input required value={form.phone} onChange={e => setForm({...form,phone:e.target.value})} placeholder="07XX XXX XXX"/></label><label>More details<textarea value={form.detail} onChange={e => setForm({...form,detail:e.target.value})} placeholder="Describe your property or materials"/></label><label>Listing photo<input type="file" accept="image/*" onChange={e => { const file=e.target.files?.[0]; if(!file) return; if(file.size>1200000){setNotice('Choose a photo smaller than 1.2 MB.'); e.target.value=''; return;} const reader=new FileReader(); reader.onload=()=>setForm(prev=>({...prev,image:reader.result})); reader.readAsDataURL(file); }}/></label><button className="submit-btn" type="submit">Add listing <ArrowRight size={17}/></button></form></section></div>}
   </div>;
 }
 
