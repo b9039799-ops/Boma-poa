@@ -53,8 +53,8 @@ function App() {
 
   function submitListing(e) {
     e.preventDefault();
-    const phoneDigits = String(form.phone).replace(/\\D/g, '');
-    const validKenyanPhone = /^(?:254[17]\\d{8}|0[17]\\d{8}|[17]\\d{8})$/.test(phoneDigits);
+    const phoneDigits = String(form.phone).replace(/\D/g, '');
+    const validKenyanPhone = /^(?:254[17]\d{8}|0[17]\d{8}|[17]\d{8})$/.test(phoneDigits);
     if (!validKenyanPhone) {
       setNotice('Enter a valid Kenyan mobile number, for example 0712 345 678.');
       return;
