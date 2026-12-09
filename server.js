@@ -1,17 +1,15 @@
 import express from 'express';
 import pg from 'pg';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 
 const app = express();
 const { Pool } = pg;
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
   ssl: process.env.DATABASE_URL ? { rejectUnauthorized: false } : undefined,
   max: 5
 });
 
+app.use((req, res, next) => { res.setHeader('Access-Control-Allow-Origin', 'https://boma-poa.onrender.com'); res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS'); res.setHeader('Access-Control-Allow-Headers', 'Content-Type'); if (req.method === 'OPTIONS') return res.sendStatus(204); next(); });
 app.use(express.json({ limit: '2mb' }));
 
 app.get('/api/health', async (_req, res) => {
@@ -32,8 +30,8 @@ app.get('/api/listings', async (_req, res) => {
 app.post('/api/listings', async (req, res) => {
   const item = req.body || {};
   const allowed = ['Land', 'Houses', 'Apartments', 'Building materials'];
-  const phone = String(item.phone || '').replace(/\\D/g, '');
-  const validPhone = /^(?:254[17]\\d{8}|0[17]\\d{8}|[17]\\d{8})$/.test(phone);
+  const phone = String(item.phone || '').replace(/\D/g, '');
+  const validPhone = /^(?:254[17]\d{8}|0[17]\d{8}|[17]\d{8})$/.test(phone);
   if (!String(item.title || '').trim() || !String(item.location || '').trim() ||
       !String(item.price || '').trim() || !allowed.includes(item.category) || !validPhone) {
     return res.status(400).json({ error: 'Please provide a title, category, location, price and valid Kenyan mobile number.' });
@@ -57,9 +55,6 @@ app.post('/api/listings', async (req, res) => {
     res.status(503).json({ error: 'Could not publish right now. Please try again later.' });
   }
 });
-
-app.use(express.static(path.join(__dirname, 'dist')));
-app.get('*', (_req, res) => res.sendFile(path.join(__dirname, 'dist', 'index.html')));
 
 const port = process.env.PORT || 10000;
 async function start() {
