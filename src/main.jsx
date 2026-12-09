@@ -27,6 +27,7 @@ function App() {
   useEffect(() => { localStorage.setItem('boma-poa-saved', JSON.stringify(savedIds)); }, [savedIds]);
   const [category, setCategory] = useState('All listings');
   const [query, setQuery] = useState('');
+  const [showSavedOnly, setShowSavedOnly] = useState(false);
   const [showForm, setShowForm] = useState(false);
   const [mobileMenu, setMobileMenu] = useState(false);
   const [notice, setNotice] = useState('');
@@ -35,8 +36,9 @@ function App() {
   const visible = useMemo(() => listings.filter(item => {
     const matchesCategory = category === 'All listings' || item.category === category;
     const text = (item.title + ' ' + item.location + ' ' + item.category).toLowerCase();
-    return matchesCategory && text.includes(query.toLowerCase());
-  }), [listings, category, query]);
+    const matchesSaved = !showSavedOnly || savedIds.includes(item.id);
+    return matchesCategory && matchesSaved && text.includes(query.toLowerCase());
+  }), [listings, category, query, savedIds, showSavedOnly]);
 
   function contactSeller(item) {
     const digits = String(item.phone || '').replace(/\D/g, '');
@@ -51,6 +53,12 @@ function App() {
 
   function submitListing(e) {
     e.preventDefault();
+    const phoneDigits = String(form.phone).replace(/\\D/g, '');
+    const validKenyanPhone = /^(?:254[17]\\d{8}|0[17]\\d{8}|[17]\\d{8})$/.test(phoneDigits);
+    if (!validKenyanPhone) {
+      setNotice('Enter a valid Kenyan mobile number, for example 0712 345 678.');
+      return;
+    }
     const next = { ...form, id: Date.now(), tag: 'New listing', emoji: form.category === 'Land' ? '🌳' : form.category === 'Building materials' ? '🧱' : '🏡', detail: form.detail || 'Contact seller for more information' };
     setListings([next, ...listings]);
     setCategory('All listings');
@@ -90,7 +98,7 @@ function App() {
       <section className="stats"><div><b>One marketplace</b><span>Everything for your next move</span></div><div><b>Across Kenya</b><span>Explore different counties</span></div><div><b>Simple & direct</b><span>Connect with sellers</span></div></section>
 
       <section className="listings-section" id="listings">
-        <div className="section-heading"><div><span className="eyebrow dark">FIND YOUR NEXT OPPORTUNITY</span><h2>Explore listings</h2><p>Browse property and building essentials in one place.</p></div><button className="filter-btn" onClick={() => {setCategory('All listings'); setQuery('');}}><SlidersHorizontal size={16}/> Clear filters</button></div>
+        <div className="section-heading"><div><span className="eyebrow dark">FIND YOUR NEXT OPPORTUNITY</span><h2>Explore listings</h2><p>Browse property and building essentials in one place.</p></div><div className="filter-actions"><button className={showSavedOnly ? 'filter-btn saved-filter active' : 'filter-btn saved-filter'} onClick={() => setShowSavedOnly(value => !value)}><Heart size={16}/> Saved</button><button className="filter-btn" onClick={() => {setCategory('All listings'); setQuery(''); setShowSavedOnly(false);}}><SlidersHorizontal size={16}/> Clear filters</button></div></div>
         <div className="categories">{categories.map(({name, icon: Icon}) => <button key={name} className={category === name ? 'category active' : 'category'} onClick={() => setCategory(name)}><Icon size={17}/>{name}</button>)}</div>
         <div className="results-line"><span>{visible.length} listings</span><span>Kenya <MapPin size={14}/></span></div><p className="marketplace-note">Some listings shown are examples for demonstration. Always inspect a property and independently verify ownership, documents, seller identity and payment details before sending money.</p>
         {visible.length ? <div className="listing-grid">{visible.map(item => <article className="listing-card" key={item.id}><div className="listing-image">{item.image ? <img className="listing-photo" src={item.image} alt={item.title}/> : <span className="listing-emoji">{item.emoji}</span>}<span className="tag">{item.tag}</span><button className={savedIds.includes(item.id) ? 'heart is-saved' : 'heart'} aria-label="Save listing" onClick={() => setSavedIds(ids => ids.includes(item.id) ? ids.filter(id => id !== item.id) : [...ids, item.id])}><Heart size={18} fill={savedIds.includes(item.id) ? 'currentColor' : 'none'}/></button></div><div className="listing-info"><span className="listing-category">{item.category}</span><h3>{item.title}</h3><p className="location"><MapPin size={14}/>{item.location}</p><p className="detail">{item.detail}</p><div className="listing-bottom"><b>{item.price}</b><button aria-label="Contact seller" onClick={() => contactSeller(item)}><Phone size={15}/> WhatsApp</button></div></div></article>)}</div> : <div className="empty"><Search size={28}/><h3>No listings found</h3><p>Try another search or category.</p></div>}
