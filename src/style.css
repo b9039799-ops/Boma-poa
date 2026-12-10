@@ -8,3 +8,55 @@
 
 .filter-actions{display:flex;gap:8px;align-items:center}.filter-btn.active{background:#174b36;color:#fff;border-color:#174b36}
 @media(max-width:650px){.filter-actions{gap:6px}.saved-filter{font-size:0;padding:10px}.saved-filter svg{width:18px;height:18px}}
+
+
+/* Boma Poa refreshed home palette */
+:root{color:#18382d;background:#fffdf8;--bp-forest:#174b3b;--bp-leaf:#2f7558;--bp-sage:#e7f0e7;--bp-cream:#fff8ed;--bp-clay:#c77a50;--bp-gold:#e8b76e}
+body{background:#fffdf8;color:#18382d}
+.topbar{max-width:1240px}
+.brand-mark{background:linear-gradient(145deg,#27664b,#123e31);box-shadow:0 6px 16px #174b3624}
+.brand-light{color:#c77a50}
+.nav>a:hover{color:#c77a50}
+.post-btn,.submit-btn{background:linear-gradient(135deg,#236347,#123f32);box-shadow:0 7px 16px #174b3625}
+.post-btn:hover,.submit-btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.hero{max-width:1240px;padding-top:62px;padding-bottom:60px}
+.hero-copy>p{color:#64766b}
+.hero h1 em{background:linear-gradient(90deg,#b76c45,#d49a58);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-search{background:#fff;border-color:#e9e6dc;box-shadow:0 14px 36px #31594312}
+.search-action{background:linear-gradient(135deg,#27694d,#174b3b)}
+.hero-art{background:linear-gradient(145deg,#f8e8d4 0%,#e8f0e4 53%,#d4e4d6 100%);box-shadow:0 22px 55px #234b3518}
+.sun{background:linear-gradient(145deg,#f5d18d,#e9a75f);box-shadow:0 0 55px #f2c47c55}
+.hill-back{background:#b3cbb0}
+.hill-front{background:linear-gradient(130deg,#68936e,#3f7053)}
+.roof{border-bottom-color:#ad7653}
+.house-body{background:#fff9ed;box-shadow:8px 8px 0 #315b43}
+.door{background:#b9774f}
+.stats{background:linear-gradient(110deg,#f2f6ef,#fff7ec);border:1px solid #edf0e7;box-shadow:0 10px 30px #264c3510}
+.stats b{color:#24533d}
+.listings-section{max-width:1180px}
+.section-heading h2,.how h2{color:#1d4332}
+.category{background:#fffdf9;border-color:#e7e9df}
+.category:hover{border-color:#9ab59e;color:#24583e}
+.category.active{background:linear-gradient(135deg,#28694d,#174b3b);border-color:#174b3b;box-shadow:0 6px 15px #174b3620}
+.listing-card{background:#fff;border-color:#e9ece3;box-shadow:0 5px 18px #244b3510}
+.listing-card:hover{box-shadow:0 16px 34px #244b3519}
+.listing-image{background:linear-gradient(145deg,#e8f1e6,#f8e8d8)}
+.listing-card:nth-child(3n+2) .listing-image{background:linear-gradient(145deg,#e9efe1,#dcebe8)}
+.listing-card:nth-child(3n) .listing-image{background:linear-gradient(145deg,#f7eadb,#e6eee3)}
+.tag{color:#28573d;background:#fffdf8;box-shadow:0 2px 8px #1e493515}
+.listing-category{color:#b8734b}
+.listing-bottom b{color:#1d573d}
+.listing-bottom button{background:#edf5ed;color:#245b3d}
+.heart.is-saved{color:#c56c58}
+.marketplace-note{background:#fff7eb;border-left-color:#cb8755;color:#746c5d}
+.sell-banner{background:radial-gradient(circle at 85% 20%,#477e5c 0%,transparent 34%),linear-gradient(120deg,#174b3b,#103a30);box-shadow:0 18px 42px #173f2e20}
+.sell-banner button{background:linear-gradient(135deg,#f0c889,#dc9e64);color:#294332;box-shadow:0 7px 18px #0d2c2140}
+.how-grid>div{background:#fff;border-color:#e9ece3;box-shadow:0 6px 20px #234b3508}
+.how-grid>div:hover{border-color:#b5cbb7;transform:translateY(-2px);transition:.2s}
+.how-grid span{color:#c77a50}
+footer{border-color:#e9ece3}
+.modal{background:#fffdf9;box-shadow:0 22px 65px #071b1255}
+.modal-close{background:#edf3eb;color:#28553c}
+.modal input:focus,.modal select:focus,.modal textarea:focus{border-color:#6e9a78;box-shadow:0 0 0 3px #6e9a781f}
+.toast{background:linear-gradient(120deg,#205b40,#123d30)}
+@media(max-width:650px){.hero{padding-top:38px}.hero-art{box-shadow:0 14px 32px #234b3518}.sell-banner{background:linear-gradient(145deg,#1d5a40,#103b30)}}
