@@ -28,7 +28,7 @@ function App() {
   useEffect(() => { fetch(API_BASE + '/api/listings').then(r => { if (!r.ok) throw new Error('Marketplace unavailable'); return r.json(); }).then(items => setListings(items)).catch(() => setNotice('Shared listings are temporarily unavailable. Please try again shortly.')); }, []);
   useEffect(() => { try { localStorage.setItem('boma-poa-listings', JSON.stringify(listings)); } catch { setNotice('Your phone storage is full. Please use smaller listing photos.'); } }, [listings]);
   useEffect(() => { localStorage.setItem('boma-poa-saved', JSON.stringify(savedIds)); }, [savedIds]);
-  const [category, setCategory] = useState('All listings');
+  const [category, setListing Category] = useState('All listings');
   const [query, setQuery] = useState('');
   const [showSavedOnly, setShowSavedOnly] = useState(false);
   const [showForm, setShowForm] = useState(false);
@@ -37,10 +37,10 @@ function App() {
   const [form, setForm] = useState({ title: '', category: 'Land', location: '', price: '', phone: '', detail: '', image: '' });
 
   const visible = useMemo(() => listings.filter(item => {
-    const matchesCategory = category === 'All listings' || item.category === category;
+    const matchesListing Category = category === 'All listings' || item.category === category;
     const text = (item.title + ' ' + item.location + ' ' + item.category).toLowerCase();
     const matchesSaved = !showSavedOnly || savedIds.includes(item.id);
-    return matchesCategory && matchesSaved && text.includes(query.toLowerCase());
+    return matchesListing Category && matchesSaved && text.includes(query.toLowerCase());
   }), [listings, category, query, savedIds, showSavedOnly]);
 
   function contactSeller(item) {
@@ -68,7 +68,7 @@ function App() {
       const saved = await response.json();
       if (!response.ok) throw new Error(saved.error || 'Could not publish listing.');
       setListings(items => [saved, ...items]);
-      setCategory('All listings');
+      setListing Category('All listings');
       setShowForm(false);
       setForm({ title: '', category: 'Land', location: '', price: '', phone: '', detail: '', image: '' });
       setNotice('Your listing is now published for everyone on Boma Poa.');
@@ -80,9 +80,9 @@ function App() {
     <header className="topbar">
       <a className="brand" href="#"><span className="brand-mark">B</span><span>Boma<span className="brand-light">Poa</span><small>KENYA PROPERTY MARKETPLACE</small></span></a>
       <nav className={mobileMenu ? 'nav open' : 'nav'}>
-        <a href="#listings" onClick={() => setMobileMenu(false)}>Explore</a>
-        <a href="#how" onClick={() => setMobileMenu(false)}>How it works</a>
-        <button className="post-btn" onClick={() => { setShowForm(true); setMobileMenu(false); }}><Plus size={17}/> Post a listing</button>
+        <a href="#listings" onClick={() => setMobileMenu(false)}>Browse Properties</a>
+        <a href="#how" onClick={() => setMobileMenu(false)}>How It Works</a>
+        <button className="post-btn" onClick={() => { setShowForm(true); setMobileMenu(false); }}><Plus size={17}/> Submit Property Listing</button>
       </nav>
       <button className="menu-btn" aria-label="Toggle menu" onClick={() => setMobileMenu(!mobileMenu)}>{mobileMenu ? <X/> : <Menu/>}</button>
     </header>
@@ -90,37 +90,37 @@ function App() {
     <main>
       <section className="hero">
         <div className="hero-copy">
-          <span className="eyebrow"><span className="pulse"></span> YOUR HOME. YOUR LAND. YOUR KENYA.</span>
-          <h1>Find a place to<br/><em>call your own.</em></h1>
-          <p>Discover land, beautiful homes, apartments and quality building materials — all in one place.</p>
+          <span className="eyebrow"><span className="pulse"></span> KENYA'S PROPERTY & CONSTRUCTION MARKETPLACE</span>
+          <h1>Search Property.<br/><em>Invest with Confidence.</em></h1>
+          <p>Explore residential and commercial properties, land opportunities, rental accommodation and construction materials across Kenya.</p>
           <div className="hero-search">
             <Search size={20}/>
             <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search by property, material or location..." aria-label="Search listings"/>
             <a href="#listings" className="search-action">Search <ArrowRight size={17}/></a>
           </div>
-          <div className="hero-trust"><ShieldCheck size={17}/> Explore listings from across Kenya</div>
+          <div className="hero-trust"><ShieldCheck size={17}/> Explore property opportunities across Kenya</div>
         </div>
-        <div className="hero-art"><div className="sun"></div><div className="hill hill-back"></div><div className="hill hill-front"></div><div className="house-art"><div className="roof"></div><div className="house-body"><div className="window"></div><div className="door"></div></div></div><div className="art-label"><span>🇰🇪</span><div><b>Made for Kenya</b><small>Property starts here</small></div></div></div>
+        <div className="hero-art"><div className="sun"></div><div className="hill hill-back"></div><div className="hill hill-front"></div><div className="house-art"><div className="roof"></div><div className="house-body"><div className="window"></div><div className="door"></div></div></div><div className="art-label"><span>🇰🇪</span><div><b>Serving Kenya</b><small>Your property marketplace</small></div></div></div>
       </section>
 
-      <section className="stats"><div><b>One marketplace</b><span>Everything for your next move</span></div><div><b>Across Kenya</b><span>Explore different counties</span></div><div><b>Simple & direct</b><span>Connect with sellers</span></div></section>
+      <section className="stats"><div><b>Integrated marketplace</b><span>Property and construction solutions</span></div><div><b>Nationwide coverage</b><span>Search opportunities by location</span></div><div><b>Direct communication</b><span>Engage with listing providers</span></div></section>
 
       <section className="listings-section" id="listings">
-        <div className="section-heading"><div><span className="eyebrow dark">FIND YOUR NEXT OPPORTUNITY</span><h2>Explore listings</h2><p>Browse property and building essentials in one place.</p></div><div className="filter-actions"><button className={showSavedOnly ? 'filter-btn saved-filter active' : 'filter-btn saved-filter'} onClick={() => setShowSavedOnly(value => !value)}><Heart size={16}/> Saved</button><button className="filter-btn" onClick={() => {setCategory('All listings'); setQuery(''); setShowSavedOnly(false);}}><SlidersHorizontal size={16}/> Clear filters</button></div></div>
-        <div className="categories">{categories.map(({name, icon: Icon}) => <button key={name} className={category === name ? 'category active' : 'category'} onClick={() => setCategory(name)}><Icon size={17}/>{name}</button>)}</div>
-        <div className="results-line"><span>{visible.length} listings</span><span>Kenya <MapPin size={14}/></span></div><p className="marketplace-note">Some listings shown are examples for demonstration. Always inspect a property and independently verify ownership, documents, seller identity and payment details before sending money. Boma Poa does not collect or hold payments.</p>
-        {visible.length ? <div className="listing-grid">{visible.map(item => <article className="listing-card" key={item.id}><div className="listing-image">{item.image ? <img className="listing-photo" src={item.image} alt={item.title}/> : <span className="listing-emoji">{item.emoji}</span>}<span className="tag">{item.tag}</span><button className={savedIds.includes(item.id) ? 'heart is-saved' : 'heart'} aria-label="Save listing" onClick={() => setSavedIds(ids => ids.includes(item.id) ? ids.filter(id => id !== item.id) : [...ids, item.id])}><Heart size={18} fill={savedIds.includes(item.id) ? 'currentColor' : 'none'}/></button></div><div className="listing-info"><span className="listing-category">{item.category}</span><h3>{item.title}</h3><p className="location"><MapPin size={14}/>{item.location}</p><p className="detail">{item.detail}</p><div className="listing-bottom"><b>{item.price}</b><button aria-label="Contact seller" onClick={() => contactSeller(item)}><Phone size={15}/> WhatsApp</button></div></div></article>)}</div> : <div className="empty"><Search size={28}/><h3>No listings found</h3><p>Try another search or category.</p></div>}
+        <div className="section-heading"><div><span className="eyebrow dark">PROPERTY & MATERIALS DIRECTORY</span><h2>Available Listings</h2><p>Review property advertisements and construction supply listings.</p></div><div className="filter-actions"><button className={showSavedOnly ? 'filter-btn saved-filter active' : 'filter-btn saved-filter'} onClick={() => setShowSavedOnly(value => !value)}><Heart size={16}/> Saved</button><button className="filter-btn" onClick={() => {setListing Category('All listings'); setQuery(''); setShowSavedOnly(false);}}><SlidersHorizontal size={16}/> Reset Filters</button></div></div>
+        <div className="categories">{categories.map(({name, icon: Icon}) => <button key={name} className={category === name ? 'category active' : 'category'} onClick={() => setListing Category(name)}><Icon size={17}/>{name}</button>)}</div>
+        <div className="results-line"><span>{visible.length} listings</span><span>Kenya <MapPin size={14}/></span></div><p className="marketplace-note">Notice: Certain entries are illustrative sample advertisements. Prospective purchasers and tenants should conduct independent due diligence, including verification of ownership, title documentation, approvals, advertiser identity and transaction details, before making any commitment or payment. Boma Poa is a listing and communication platform and does not receive, hold or process transaction funds.</p>
+        {visible.length ? <div className="listing-grid">{visible.map(item => <article className="listing-card" key={item.id}><div className="listing-image">{item.image ? <img className="listing-photo" src={item.image} alt={item.title}/> : <span className="listing-emoji">{item.emoji}</span>}<span className="tag">{item.tag}</span><button className={savedIds.includes(item.id) ? 'heart is-saved' : 'heart'} aria-label="Save listing" onClick={() => setSavedIds(ids => ids.includes(item.id) ? ids.filter(id => id !== item.id) : [...ids, item.id])}><Heart size={18} fill={savedIds.includes(item.id) ? 'currentColor' : 'none'}/></button></div><div className="listing-info"><span className="listing-category">{item.category}</span><h3>{item.title}</h3><p className="location"><MapPin size={14}/>{item.location}</p><p className="detail">{item.detail}</p><div className="listing-bottom"><b>{item.price}</b><button aria-label="Contact seller" onClick={() => contactSeller(item)}><Phone size={15}/> WhatsApp</button></div></div></article>)}</div> : <div className="empty"><Search size={28}/><h3>No Matching Listings</h3><p>Modify your search criteria or select a different category.</p></div>}
       </section>
 
-      <section className="sell-banner"><div><span className="eyebrow">HAVE SOMETHING TO SELL?</span><h2>Put your property<br/>in the spotlight.</h2><p>Reach people looking for land, homes and building materials.</p></div><button onClick={() => setShowForm(true)}>Post your listing <ArrowRight size={18}/></button></section>
+      <section className="sell-banner"><div><span className="eyebrow">ADVERTISE YOUR PROPERTY OR PRODUCTS</span><h2>Promote Your Listing<br/>to a Wider Audience.</h2><p>Make Contact with prospective buyers, tenants and customers searching for property and construction supplies.</p></div><button onClick={() => setShowForm(true)}>Submit an Advertisement <ArrowRight size={18}/></button></section>
 
-      <section className="how" id="how"><span className="eyebrow dark">A BETTER WAY TO FIND</span><h2>Simple from start to finish</h2><div className="how-grid"><div><span>01</span><h3>Discover</h3><p>Search listings by category and location.</p></div><div><span>02</span><h3>Compare</h3><p>Review details and find what suits your needs.</p></div><div><span>03</span><h3>Connect</h3><p>Contact the seller directly to take the next step.</p></div></div></section>
+      <section className="how" id="how"><span className="eyebrow dark">A MORE INFORMED PROPERTY SEARCH</span><h2>A Clear Listing Process</h2><div className="how-grid"><div><span>01</span><h3>Search</h3><p>Identify relevant advertisements by property category and location.</p></div><div><span>02</span><h3>Evaluate</h3><p>Assess listing information against your requirements.</p></div><div><span>03</span><h3>Make Contact</h3><p>Contact the advertiser directly to discuss the property or product and agree on any subsequent steps.</p></div></div></section>
     </main>
 
-    <footer><a className="brand footer-brand" href="#"><span className="brand-mark">B</span><span>Boma<span className="brand-light">Poa</span><small>KENYA PROPERTY MARKETPLACE</small></span></a><span>© {new Date().getFullYear()} Boma Poa. Built for Kenya.</span><span>Browse smart. Build better.</span></footer>
+    <footer><a className="brand footer-brand" href="#"><span className="brand-mark">B</span><span>Boma<span className="brand-light">Poa</span><small>KENYA PROPERTY MARKETPLACE</small></span></a><span>© {new Date().getFullYear()} Boma Poa. Built for Kenya.</span><span>Make Informed Property Decisions.</span></footer>
 
     {notice && <div className="toast" role="status">{notice}<button onClick={() => setNotice('')}>×</button></div>}
-    {showForm && <div className="modal-backdrop" onClick={() => setShowForm(false)}><section className="modal" onClick={e => e.stopPropagation()}><button className="modal-close" onClick={() => setShowForm(false)} aria-label="Close"><X/></button><span className="eyebrow dark">REACH YOUR NEXT CUSTOMER</span><h2>Post a listing</h2><p className="modal-intro">Add the details below. Your listing will be published for other visitors to see. Buyers will contact you directly and arrange payment with you outside Boma Poa. Never share your M-Pesa PIN or send money before verifying the deal.</p><form onSubmit={submitListing}><label>Listing title<input required value={form.title} onChange={e => setForm({...form,title:e.target.value})} placeholder="e.g. 3-bedroom house in Kitengela"/></label><label>Category<select value={form.category} onChange={e => setForm({...form,category:e.target.value})}><option>Land</option><option>Houses</option><option>Apartments</option><option>Building materials</option></select></label><label>Location<input required value={form.location} onChange={e => setForm({...form,location:e.target.value})} placeholder="Town, county"/></label><label>Price<input required value={form.price} onChange={e => setForm({...form,price:e.target.value})} placeholder="e.g. KSh 3,000,000"/></label><label>Phone number<input required value={form.phone} onChange={e => setForm({...form,phone:e.target.value})} placeholder="07XX XXX XXX"/></label><label>More details<textarea value={form.detail} onChange={e => setForm({...form,detail:e.target.value})} placeholder="Describe your property or materials"/></label><label>Listing photo<input type="file" accept="image/*" onChange={e => { const file=e.target.files?.[0]; if(!file) return; if(file.size>1200000){setNotice('Choose a photo smaller than 1.2 MB.'); e.target.value=''; return;} const reader=new FileReader(); reader.onload=()=>setForm(prev=>({...prev,image:reader.result})); reader.readAsDataURL(file); }}/></label><button className="submit-btn" type="submit">Add listing <ArrowRight size={17}/></button></form></section></div>}
+    {showForm && <div className="modal-backdrop" onClick={() => setShowForm(false)}><section className="modal" onClick={e => e.stopPropagation()}><button className="modal-close" onClick={() => setShowForm(false)} aria-label="Close"><X/></button><span className="eyebrow dark">REACH YOUR NEXT CUSTOMER</span><h2>Submit a Property Advertisement</h2><p className="modal-intro">Provide accurate information about the property or product. Once submitted, the advertisement will be displayed on the marketplace. Interested parties may contact you directly. Any transaction and payment arrangements are made independently between the parties. Do not disclose your M-Pesa PIN or transfer funds before completing appropriate due diligence.</p><form onSubmit={submitListing}><label>Advertisement Title<input required value={form.title} onChange={e => setForm({...form,title:e.target.value})} placeholder="e.g. 3-bedroom house in Kitengela"/></label><label>Listing Category<select value={form.category} onChange={e => setForm({...form,category:e.target.value})}><option>Land</option><option>Houses</option><option>Apartments</option><option>Building materials</option></select></label><label>Property / Product Location<input required value={form.location} onChange={e => setForm({...form,location:e.target.value})} placeholder="Town, county"/></label><label>Asking Price / Rental Rate<input required value={form.price} onChange={e => setForm({...form,price:e.target.value})} placeholder="e.g. KSh 3,000,000"/></label><label>Advertiser Contact Number<input required value={form.phone} onChange={e => setForm({...form,phone:e.target.value})} placeholder="07XX XXX XXX"/></label><label>Description and Additional Information<textarea value={form.detail} onChange={e => setForm({...form,detail:e.target.value})} placeholder="Describe your property or materials"/></label><label>Upload Property / Product Image<input type="file" accept="image/*" onChange={e => { const file=e.target.files?.[0]; if(!file) return; if(file.size>1200000){setNotice('Choose a photo smaller than 1.2 MB.'); e.target.value=''; return;} const reader=new FileReader(); reader.onload=()=>setForm(prev=>({...prev,image:reader.result})); reader.readAsDataURL(file); }}/></label><button className="submit-btn" type="submit">Submit Advertisement <ArrowRight size={17}/></button></form></section></div>}
   </div>;
 }
 
