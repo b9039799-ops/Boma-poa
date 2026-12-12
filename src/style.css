@@ -107,3 +107,14 @@ footer{border-color:#e9ece3}
 .how-grid>div:nth-child(1) span{color:#57916b}
 .how-grid>div:nth-child(2) span{color:#d27a5b}
 .how-grid>div:nth-child(3) span{color:#8a78b8}
+
+.auth-modal form{grid-template-columns:1fr}
+.auth-modal form label{grid-column:1}
+.auth-switch{width:100%;margin-top:15px;border:0;background:transparent;color:#286344;font-size:12px;font-weight:700;text-decoration:underline;padding:10px}
+.seller-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid #edf0ec}
+.seller-row b,.seller-row small{display:block}
+.seller-row b{font:700 13px Manrope;color:#244b35}
+.seller-row small{font-size:10px;color:#7d8b81;margin-top:5px}
+.remove-listing{border:1px solid #efd8d4;background:#fff4f1;color:#a94f43;border-radius:7px;padding:8px 10px;font-size:11px;font-weight:700;white-space:nowrap}
+.seller-dashboard{width:min(560px,100%)}
+@media(max-width:650px){.seller-row{align-items:flex-start}.seller-row small{line-height:1.5}}
