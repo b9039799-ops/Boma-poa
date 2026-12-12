@@ -63,8 +63,47 @@ function App() {
     window.open('https://wa.me/' + whatsappNumber + '?text=' + message, '_blank', 'noopener,noreferrer');
   }
 
+  async function submitAuth(e) {
+    e.preventDefault();
+    try {
+      const response = await fetch(API_BASE + '/api/auth/' + (authMode === 'register' ? 'register' : 'login'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(authForm) });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Could not authenticate.');
+      setToken(data.token); setUser(data.user); setShowAuth(false); setAuthForm({ name: '', email: '', password: '' });
+      setNotice('You are signed in. You can now manage your property advertisements.');
+    } catch (error) { setNotice(error.message); }
+  }
+
+  async function signOut() {
+    try { if (token) await fetch(API_BASE + '/api/auth/logout', { method: 'POST', headers: { Authorization: 'Bearer ' + token } }); }
+    finally { setToken(''); setUser(null); setMyListings([]); setShowMine(false); setNotice('You have signed out.'); }
+  }
+
+  async function loadMyListings() {
+    if (!token) { setShowAuth(true); return; }
+    try {
+      const response = await fetch(API_BASE + '/api/my/listings', { headers: { Authorization: 'Bearer ' + token } });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Could not load your listings.');
+      setMyListings(data); setShowMine(true);
+    } catch (error) { setNotice(error.message); }
+  }
+
+  async function removeListing(id) {
+    if (!window.confirm('Remove this advertisement from Boma Poa?')) return;
+    try {
+      const response = await fetch(API_BASE + '/api/listings/' + id, { method: 'DELETE', headers: { Authorization: 'Bearer ' + token } });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Could not remove listing.');
+      setMyListings(items => items.filter(item => item.id !== id));
+      setListings(items => items.filter(item => item.id !== id));
+      setNotice('Your advertisement has been removed.');
+    } catch (error) { setNotice(error.message); }
+  }
+
   async function submitListing(e) {
     e.preventDefault();
+    if (!token || !user) { setShowForm(false); setShowAuth(true); setNotice('Please sign in or create a seller account before submitting an advertisement.'); return; }
     const phoneDigits = String(form.phone).replace(/\D/g, '');
     const validKenyanPhone = /^(?:254[17]\d{8}|0[17]\d{8}|[17]\d{8})$/.test(phoneDigits);
     if (!validKenyanPhone) {
