@@ -12,7 +12,7 @@ const initialListings = [
   { id: 6, title: 'Quarter-acre commercial plot', category: 'Land', location: 'Mtwapa, Kilifi', price: 'KSh 6,500,000', detail: 'Good access · Enquire for details', tag: 'For sale', emoji: '🌿' }
 ];
 
-const API_BASE = 'https://boma-poa-api-live-5gil.onrender.com';
+const API_BASE = import.meta.env.VITE_API_BASE || 'https://boma-poa-api-live-5gil.onrender.com';
 
 const categories = [
   { name: 'All listings', icon: Home },
